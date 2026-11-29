@@ -1,5 +1,6 @@
 import pytest
 
+from cadastro_clientes.excecoes import ClienteDuplicadoError
 from cadastro_clientes.modelos import Cliente
 from cadastro_clientes.repositorio import RepositorioMemoria
 
@@ -48,3 +49,10 @@ def test_listar_devolve_os_clientes_em_ordem_de_cadastro(repo):
     b = repo.adicionar(novo_cliente(CPF_B, nome="João Souza"))
 
     assert repo.listar() == [a, b]
+
+
+def test_adicionar_com_cpf_ja_cadastrado_levanta_erro(repo):
+    repo.adicionar(novo_cliente())
+
+    with pytest.raises(ClienteDuplicadoError):
+        repo.adicionar(novo_cliente(email="outro@exemplo.com"))
