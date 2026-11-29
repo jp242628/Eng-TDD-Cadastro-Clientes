@@ -118,3 +118,17 @@ def test_atualizar_mantendo_o_proprio_cpf_e_permitido(servico):
     criado = servico.cadastrar("Maria Silva", CPF_A, "maria@exemplo.com")
 
     assert servico.atualizar(criado.id, cpf=CPF_A, nome="Maria Souza").nome == "Maria Souza"
+
+
+def test_remover_apaga_o_cliente(servico):
+    criado = servico.cadastrar("Maria Silva", CPF_A, "maria@exemplo.com")
+
+    servico.remover(criado.id)
+
+    with pytest.raises(ClienteNaoEncontradoError):
+        servico.buscar(criado.id)
+
+
+def test_remover_cliente_inexistente_levanta_erro(servico):
+    with pytest.raises(ClienteNaoEncontradoError):
+        servico.remover(42)
