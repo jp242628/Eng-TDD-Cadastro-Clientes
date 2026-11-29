@@ -1,12 +1,35 @@
 import sqlite3
+from abc import ABC, abstractmethod
 from dataclasses import replace
-from typing import Dict
+from typing import Dict, List, Optional
 
 from .excecoes import ClienteDuplicadoError, ClienteNaoEncontradoError
 from .modelos import Cliente
 
 
-class RepositorioMemoria:
+class RepositorioClientes(ABC):
+    """Contrato que toda implementação de repositório deve cumprir."""
+
+    @abstractmethod
+    def adicionar(self, cliente: Cliente) -> Cliente: ...
+
+    @abstractmethod
+    def obter(self, id: int) -> Optional[Cliente]: ...
+
+    @abstractmethod
+    def obter_por_cpf(self, cpf: str) -> Optional[Cliente]: ...
+
+    @abstractmethod
+    def listar(self) -> List[Cliente]: ...
+
+    @abstractmethod
+    def atualizar(self, cliente: Cliente) -> Cliente: ...
+
+    @abstractmethod
+    def remover(self, id: int) -> None: ...
+
+
+class RepositorioMemoria(RepositorioClientes):
     def __init__(self):
         self._clientes: Dict[int, Cliente] = {}
         self._proximo_id = 1
@@ -43,7 +66,7 @@ class RepositorioMemoria:
         del self._clientes[id]
 
 
-class RepositorioSQLite:
+class RepositorioSQLite(RepositorioClientes):
     def __init__(self, caminho=":memory:"):
         self._conexao = sqlite3.connect(caminho)
         self._conexao.row_factory = sqlite3.Row
