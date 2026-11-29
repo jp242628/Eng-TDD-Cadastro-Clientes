@@ -34,3 +34,14 @@ def test_nome_tem_espacos_das_pontas_removidos():
 def test_cpf_com_quantidade_de_digitos_invalida_e_rejeitado(cpf):
     with pytest.raises(ValidacaoError, match="CPF"):
         cliente_com(cpf=cpf)
+
+
+@pytest.mark.parametrize("cpf", ["529.982.247-26", "123.456.789-00", "111.444.777-36"])
+def test_cpf_com_digitos_verificadores_errados_e_rejeitado(cpf):
+    with pytest.raises(ValidacaoError, match="CPF"):
+        cliente_com(cpf=cpf)
+
+
+@pytest.mark.parametrize("cpf", ["529.982.247-25", "111.444.777-35", "168.995.350-09", "52998224725"])
+def test_cpf_valido_e_aceito_com_ou_sem_mascara(cpf):
+    assert cliente_com(cpf=cpf).cpf.isdigit()
