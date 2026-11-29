@@ -39,6 +39,12 @@ def _buscar(servico, args):
     return 0
 
 
+def _atualizar(servico, args):
+    cliente = servico.atualizar(args.id, nome=args.nome, cpf=args.cpf, email=args.email, telefone=args.telefone)
+    print(f"Cliente atualizado: {formatar_cliente(cliente)}")
+    return 0
+
+
 def construir_parser():
     parser = argparse.ArgumentParser(prog="clientes", description="Cadastro de clientes (CRUD).")
     parser.add_argument("--db", default="clientes.db", help="caminho do banco SQLite (padrão: clientes.db)")
@@ -58,6 +64,14 @@ def construir_parser():
     buscar = comandos.add_parser("buscar", help="mostra um cliente pelo id")
     buscar.add_argument("id", type=int)
     buscar.set_defaults(executar=_buscar)
+
+    atualizar = comandos.add_parser("atualizar", help="altera dados de um cliente (use --telefone '' para limpar)")
+    atualizar.add_argument("id", type=int)
+    atualizar.add_argument("--nome")
+    atualizar.add_argument("--cpf")
+    atualizar.add_argument("--email")
+    atualizar.add_argument("--telefone")
+    atualizar.set_defaults(executar=_atualizar)
     return parser
 
 
