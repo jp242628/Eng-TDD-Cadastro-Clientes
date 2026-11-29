@@ -2,7 +2,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from cadastro_clientes.excecoes import ClienteDuplicadoError, ValidacaoError
+from cadastro_clientes.excecoes import ClienteDuplicadoError, ClienteNaoEncontradoError, ValidacaoError
 from cadastro_clientes.repositorio import RepositorioMemoria
 from cadastro_clientes.servico import ClienteService
 
@@ -41,3 +41,14 @@ def test_cadastrar_cpf_repetido_levanta_erro_sem_tentar_gravar():
         servico.cadastrar("Outra Maria", CPF_A, "outra@exemplo.com")
 
     repositorio.adicionar.assert_not_called()
+
+
+def test_buscar_devolve_o_cliente_pelo_id(servico):
+    criado = servico.cadastrar("Maria Silva", CPF_A, "maria@exemplo.com")
+
+    assert servico.buscar(criado.id) == criado
+
+
+def test_buscar_inexistente_levanta_erro(servico):
+    with pytest.raises(ClienteNaoEncontradoError):
+        servico.buscar(42)
