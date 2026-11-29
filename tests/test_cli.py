@@ -79,3 +79,12 @@ def test_atualizar_altera_os_campos_informados_e_limpa_o_telefone(db, capsys):
     assert capsys.readouterr().out.strip() == (
         "Cliente atualizado: [1] Maria Silva | 529.982.247-25 | nova@exemplo.com | -"
     )
+
+
+def test_remover_apaga_o_cliente(db, capsys):
+    adicionar(db, "Maria Silva", CPF_A, "maria@exemplo.com")
+    capsys.readouterr()
+
+    assert executar(db, "remover", "1") == 0
+    assert capsys.readouterr().out.strip() == "Cliente 1 removido."
+    assert executar(db, "buscar", "1") == 1
