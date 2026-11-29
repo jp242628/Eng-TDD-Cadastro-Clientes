@@ -35,3 +35,6 @@ class ClienteService:
         if existente is not None and existente.id != id:
             raise ClienteDuplicadoError(f"Já existe cliente com o CPF {novo.cpf}.")
         return self._repositorio.atualizar(novo)
+
+    def remover(self, id):
+        self._repositorio.remover(id)
