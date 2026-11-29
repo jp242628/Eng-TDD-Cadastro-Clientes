@@ -88,3 +88,26 @@ def test_remover_apaga_o_cliente(db, capsys):
     assert executar(db, "remover", "1") == 0
     assert capsys.readouterr().out.strip() == "Cliente 1 removido."
     assert executar(db, "buscar", "1") == 1
+
+
+def test_dados_invalidos_mostram_erro_e_nao_cadastram(db, capsys):
+    assert adicionar(db, "Maria Silva", "111.111.111-11", "maria@exemplo.com") == 1
+    assert capsys.readouterr().err.strip() == "Erro: O CPF é inválido."
+
+    executar(db, "listar")
+    assert capsys.readouterr().out.strip() == "Nenhum cliente encontrado."
+
+
+def test_cpf_repetido_mostra_erro(db, capsys):
+    adicionar(db, "Maria Silva", CPF_A, "maria@exemplo.com")
+    capsys.readouterr()
+
+    assert adicionar(db, "Outra Maria", CPF_A, "outra@exemplo.com") == 1
+    assert "Já existe cliente com o CPF 52998224725" in capsys.readouterr().err
+
+
+def test_comando_ausente_sai_com_codigo_2(db):
+    with pytest.raises(SystemExit) as erro:
+        main(["--db", db])
+
+    assert erro.value.code == 2
