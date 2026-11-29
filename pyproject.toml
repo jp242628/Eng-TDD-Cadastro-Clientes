@@ -9,12 +9,16 @@ description = "CRUD de cadastro de clientes desenvolvido com TDD (atividade de E
 readme = "README.md"
 requires-python = ">=3.9"
 
+[project.scripts]
+clientes = "cadastro_clientes.cli:main"
+
 [tool.setuptools]
 packages = ["cadastro_clientes"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
-testpaths = ["tests"]
+testpaths = ["tests", "cadastro_clientes"]
+addopts = "--doctest-modules"
 
 [tool.coverage.run]
 source = ["cadastro_clientes"]
