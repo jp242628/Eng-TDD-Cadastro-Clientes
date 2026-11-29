@@ -45,3 +45,9 @@ def test_cpf_com_digitos_verificadores_errados_e_rejeitado(cpf):
 @pytest.mark.parametrize("cpf", ["529.982.247-25", "111.444.777-35", "168.995.350-09", "52998224725"])
 def test_cpf_valido_e_aceito_com_ou_sem_mascara(cpf):
     assert cliente_com(cpf=cpf).cpf.isdigit()
+
+
+@pytest.mark.parametrize("cpf", ["000.000.000-00", "111.111.111-11", "999.999.999-99"])
+def test_cpf_com_todos_os_digitos_iguais_e_rejeitado(cpf):
+    with pytest.raises(ValidacaoError, match="CPF"):
+        cliente_com(cpf=cpf)
