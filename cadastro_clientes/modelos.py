@@ -18,5 +18,8 @@ class Cliente:
         if len(nome) < 2:
             raise ValidacaoError("O nome deve ter ao menos 2 caracteres.")
         object.__setattr__(self, "nome", nome)
-        object.__setattr__(self, "cpf", re.sub(r"\D", "", self.cpf))
+        cpf = re.sub(r"\D", "", self.cpf)
+        if len(cpf) != 11:
+            raise ValidacaoError("O CPF deve ter 11 dígitos.")
+        object.__setattr__(self, "cpf", cpf)
         object.__setattr__(self, "email", self.email.strip().lower())
