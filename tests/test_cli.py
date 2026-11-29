@@ -1,6 +1,12 @@
+import subprocess
+import sys
+from pathlib import Path
+
 import pytest
 
 from cadastro_clientes.cli import main
+
+RAIZ = Path(__file__).resolve().parents[1]
 
 CPF_A = "529.982.247-25"
 CPF_B = "111.444.777-35"
@@ -111,3 +117,15 @@ def test_comando_ausente_sai_com_codigo_2(db):
         main(["--db", db])
 
     assert erro.value.code == 2
+
+
+def test_executa_como_modulo_python(tmp_path):
+    resultado = subprocess.run(
+        [sys.executable, "-m", "cadastro_clientes", "--db", str(tmp_path / "clientes.db"), "listar"],
+        cwd=RAIZ,
+        capture_output=True,
+        text=True,
+    )
+
+    assert resultado.returncode == 0
+    assert resultado.stdout.strip() == "Nenhum cliente encontrado."
