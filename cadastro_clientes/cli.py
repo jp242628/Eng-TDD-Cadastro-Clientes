@@ -1,7 +1,7 @@
 import argparse
 import sys
 
-from .excecoes import ClienteDuplicadoError, ClienteNaoEncontradoError, ValidacaoError
+from .excecoes import ClienteError
 from .repositorio import RepositorioSQLite
 from .servico import ClienteService
 
@@ -66,7 +66,7 @@ def main(argv=None):
     repositorio = RepositorioSQLite(args.db)
     try:
         return args.executar(ClienteService(repositorio), args)
-    except (ValidacaoError, ClienteDuplicadoError, ClienteNaoEncontradoError) as erro:
+    except ClienteError as erro:
         print(f"Erro: {erro}", file=sys.stderr)
         return 1
     finally:
