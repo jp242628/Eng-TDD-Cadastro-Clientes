@@ -4,16 +4,21 @@ import pytest
 
 from cadastro_clientes.excecoes import ClienteDuplicadoError, ClienteNaoEncontradoError
 from cadastro_clientes.modelos import Cliente
-from cadastro_clientes.repositorio import RepositorioMemoria
+from cadastro_clientes.repositorio import RepositorioMemoria, RepositorioSQLite
 
 CPF_A = "529.982.247-25"
 CPF_B = "111.444.777-35"
 CPF_C = "168.995.350-09"
 
 
-@pytest.fixture(params=["memoria"])
+@pytest.fixture(params=["memoria", "sqlite"])
 def repo(request):
-    return RepositorioMemoria()
+    if request.param == "memoria":
+        yield RepositorioMemoria()
+    else:
+        repositorio = RepositorioSQLite(":memory:")
+        yield repositorio
+        repositorio.fechar()
 
 
 def novo_cliente(cpf=CPF_A, **campos):
