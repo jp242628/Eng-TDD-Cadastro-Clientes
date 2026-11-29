@@ -99,3 +99,22 @@ def test_atualizar_com_telefone_vazio_remove_o_telefone(servico):
 def test_atualizar_cliente_inexistente_levanta_erro(servico):
     with pytest.raises(ClienteNaoEncontradoError):
         servico.atualizar(42, nome="Fulano de Tal")
+
+
+def test_atualizar_para_cpf_de_outro_cliente_levanta_erro_sem_tentar_gravar():
+    repositorio = Mock(wraps=RepositorioMemoria())
+    servico = ClienteService(repositorio)
+    servico.cadastrar("Maria Silva", CPF_A, "maria@exemplo.com")
+    segundo = servico.cadastrar("João Souza", CPF_B, "joao@exemplo.com")
+    repositorio.atualizar.reset_mock()
+
+    with pytest.raises(ClienteDuplicadoError):
+        servico.atualizar(segundo.id, cpf=CPF_A)
+
+    repositorio.atualizar.assert_not_called()
+
+
+def test_atualizar_mantendo_o_proprio_cpf_e_permitido(servico):
+    criado = servico.cadastrar("Maria Silva", CPF_A, "maria@exemplo.com")
+
+    assert servico.atualizar(criado.id, cpf=CPF_A, nome="Maria Souza").nome == "Maria Souza"
