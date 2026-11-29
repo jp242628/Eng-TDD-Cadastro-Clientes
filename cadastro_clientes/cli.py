@@ -9,7 +9,7 @@ def _formatar_cpf(cpf):
 
 
 def _formatar_telefone(telefone):
-    return f"({telefone[:2]}) {telefone[2:7]}-{telefone[7:]}"
+    return f"({telefone[:2]}) {telefone[2:-4]}-{telefone[-4:]}"
 
 
 def formatar_cliente(cliente):
@@ -20,6 +20,15 @@ def formatar_cliente(cliente):
 def _adicionar(servico, args):
     cliente = servico.cadastrar(args.nome, args.cpf, args.email, args.telefone)
     print(f"Cliente cadastrado: {formatar_cliente(cliente)}")
+    return 0
+
+
+def _listar(servico, args):
+    clientes = servico.listar(nome_contem=args.nome)
+    if not clientes:
+        print("Nenhum cliente encontrado.")
+    for cliente in clientes:
+        print(formatar_cliente(cliente))
     return 0
 
 
@@ -34,6 +43,10 @@ def construir_parser():
     adicionar.add_argument("--email", required=True)
     adicionar.add_argument("--telefone")
     adicionar.set_defaults(executar=_adicionar)
+
+    listar = comandos.add_parser("listar", help="lista os clientes (ordenados por nome)")
+    listar.add_argument("--nome", help="mostra só clientes cujo nome contém este trecho")
+    listar.set_defaults(executar=_listar)
     return parser
 
 
