@@ -43,3 +43,12 @@ class Cliente:
         if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
             raise ValidacaoError("O e-mail é inválido.")
         object.__setattr__(self, "email", email)
+        telefone = self.telefone
+        if telefone is not None:
+            if telefone.strip() == "":
+                telefone = None
+            else:
+                telefone = re.sub(r"\D", "", telefone)
+                if len(telefone) not in (10, 11):
+                    raise ValidacaoError("O telefone deve ter 10 ou 11 dígitos (DDD + número).")
+        object.__setattr__(self, "telefone", telefone)
