@@ -67,3 +67,15 @@ def test_buscar_inexistente_mostra_erro_e_devolve_codigo_1(db, capsys):
     saida = capsys.readouterr()
     assert saida.out == ""
     assert saida.err.strip() == "Erro: Cliente 99 não encontrado."
+
+
+def test_atualizar_altera_os_campos_informados_e_limpa_o_telefone(db, capsys):
+    adicionar(db, "Maria Silva", CPF_A, "maria@exemplo.com", "73999998888")
+    capsys.readouterr()
+
+    codigo = executar(db, "atualizar", "1", "--email", "nova@exemplo.com", "--telefone", "")
+
+    assert codigo == 0
+    assert capsys.readouterr().out.strip() == (
+        "Cliente atualizado: [1] Maria Silva | 529.982.247-25 | nova@exemplo.com | -"
+    )
