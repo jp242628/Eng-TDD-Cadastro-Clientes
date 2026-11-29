@@ -1,4 +1,13 @@
+import pytest
+
+from cadastro_clientes.excecoes import ValidacaoError
 from cadastro_clientes.modelos import Cliente
+
+
+def cliente_com(**campos):
+    dados = dict(nome="Maria Silva", cpf="529.982.247-25", email="maria@exemplo.com")
+    dados.update(campos)
+    return Cliente(**dados)
 
 
 def test_cria_cliente_valido_com_cpf_e_email_normalizados():
@@ -9,3 +18,13 @@ def test_cria_cliente_valido_com_cpf_e_email_normalizados():
     assert cliente.email == "maria@exemplo.com"
     assert cliente.telefone is None
     assert cliente.id is None
+
+
+@pytest.mark.parametrize("nome", ["", "   ", "A"])
+def test_nome_vazio_ou_curto_demais_e_rejeitado(nome):
+    with pytest.raises(ValidacaoError, match="nome"):
+        cliente_com(nome=nome)
+
+
+def test_nome_tem_espacos_das_pontas_removidos():
+    assert cliente_com(nome="  Maria Silva  ").nome == "Maria Silva"
