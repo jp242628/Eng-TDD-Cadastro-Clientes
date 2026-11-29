@@ -13,6 +13,8 @@ def _digito_verificador(digitos):
 
 
 def _cpf_valido(cpf):
+    if len(set(cpf)) == 1:
+        return False
     d1 = _digito_verificador(cpf[:9])
     d2 = _digito_verificador(cpf[:9] + str(d1))
     return cpf[9:] == f"{d1}{d2}"
