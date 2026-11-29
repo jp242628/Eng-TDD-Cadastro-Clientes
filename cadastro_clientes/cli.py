@@ -45,6 +45,12 @@ def _atualizar(servico, args):
     return 0
 
 
+def _remover(servico, args):
+    servico.remover(args.id)
+    print(f"Cliente {args.id} removido.")
+    return 0
+
+
 def construir_parser():
     parser = argparse.ArgumentParser(prog="clientes", description="Cadastro de clientes (CRUD).")
     parser.add_argument("--db", default="clientes.db", help="caminho do banco SQLite (padrão: clientes.db)")
@@ -72,6 +78,10 @@ def construir_parser():
     atualizar.add_argument("--email")
     atualizar.add_argument("--telefone")
     atualizar.set_defaults(executar=_atualizar)
+
+    remover = comandos.add_parser("remover", help="apaga um cliente pelo id")
+    remover.add_argument("id", type=int)
+    remover.set_defaults(executar=_remover)
     return parser
 
 
