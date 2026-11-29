@@ -1,0 +1,46 @@
+import argparse
+
+from .repositorio import RepositorioSQLite
+from .servico import ClienteService
+
+
+def _formatar_cpf(cpf):
+    return f"{cpf[:3]}.{cpf[3:6]}.{cpf[6:9]}-{cpf[9:]}"
+
+
+def _formatar_telefone(telefone):
+    return f"({telefone[:2]}) {telefone[2:7]}-{telefone[7:]}"
+
+
+def formatar_cliente(cliente):
+    telefone = _formatar_telefone(cliente.telefone) if cliente.telefone else "-"
+    return f"[{cliente.id}] {cliente.nome} | {_formatar_cpf(cliente.cpf)} | {cliente.email} | {telefone}"
+
+
+def _adicionar(servico, args):
+    cliente = servico.cadastrar(args.nome, args.cpf, args.email, args.telefone)
+    print(f"Cliente cadastrado: {formatar_cliente(cliente)}")
+    return 0
+
+
+def construir_parser():
+    parser = argparse.ArgumentParser(prog="clientes", description="Cadastro de clientes (CRUD).")
+    parser.add_argument("--db", default="clientes.db", help="caminho do banco SQLite (padrão: clientes.db)")
+    comandos = parser.add_subparsers(dest="comando", required=True)
+
+    adicionar = comandos.add_parser("adicionar", help="cadastra um novo cliente")
+    adicionar.add_argument("--nome", required=True)
+    adicionar.add_argument("--cpf", required=True)
+    adicionar.add_argument("--email", required=True)
+    adicionar.add_argument("--telefone")
+    adicionar.set_defaults(executar=_adicionar)
+    return parser
+
+
+def main(argv=None):
+    args = construir_parser().parse_args(argv)
+    repositorio = RepositorioSQLite(args.db)
+    try:
+        return args.executar(ClienteService(repositorio), args)
+    finally:
+        repositorio.fechar()
