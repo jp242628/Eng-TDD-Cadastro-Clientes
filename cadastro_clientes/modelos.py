@@ -5,6 +5,19 @@ from typing import Optional
 from .excecoes import ValidacaoError
 
 
+def _digito_verificador(digitos):
+    pesos = range(len(digitos) + 1, 1, -1)
+    soma = sum(int(d) * p for d, p in zip(digitos, pesos))
+    resto = (soma * 10) % 11
+    return 0 if resto == 10 else resto
+
+
+def _cpf_valido(cpf):
+    d1 = _digito_verificador(cpf[:9])
+    d2 = _digito_verificador(cpf[:9] + str(d1))
+    return cpf[9:] == f"{d1}{d2}"
+
+
 @dataclass(frozen=True)
 class Cliente:
     nome: str
@@ -21,5 +34,7 @@ class Cliente:
         cpf = re.sub(r"\D", "", self.cpf)
         if len(cpf) != 11:
             raise ValidacaoError("O CPF deve ter 11 dígitos.")
+        if not _cpf_valido(cpf):
+            raise ValidacaoError("O CPF é inválido.")
         object.__setattr__(self, "cpf", cpf)
         object.__setattr__(self, "email", self.email.strip().lower())
