@@ -60,3 +60,21 @@ def test_cpf_com_todos_os_digitos_iguais_e_rejeitado(cpf):
 def test_email_invalido_e_rejeitado(email):
     with pytest.raises(ValidacaoError, match="e-mail"):
         cliente_com(email=email)
+
+
+def test_telefone_e_opcional():
+    assert cliente_com().telefone is None
+
+
+@pytest.mark.parametrize(
+    "entrada, esperado",
+    [("(73) 99999-8888", "73999998888"), ("73 3231-0000", "7332310000"), ("", None), ("   ", None)],
+)
+def test_telefone_e_normalizado_para_somente_digitos(entrada, esperado):
+    assert cliente_com(telefone=entrada).telefone == esperado
+
+
+@pytest.mark.parametrize("telefone", ["123", "(73) 99999-88889", "abc"])
+def test_telefone_com_formato_invalido_e_rejeitado(telefone):
+    with pytest.raises(ValidacaoError, match="telefone"):
+        cliente_com(telefone=telefone)
