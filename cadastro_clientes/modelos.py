@@ -1,0 +1,16 @@
+import re
+from dataclasses import dataclass
+from typing import Optional
+
+
+@dataclass(frozen=True)
+class Cliente:
+    nome: str
+    cpf: str
+    email: str
+    telefone: Optional[str] = None
+    id: Optional[int] = None
+
+    def __post_init__(self):
+        object.__setattr__(self, "cpf", re.sub(r"\D", "", self.cpf))
+        object.__setattr__(self, "email", self.email.strip().lower())
