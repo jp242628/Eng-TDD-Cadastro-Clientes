@@ -17,3 +17,10 @@ class ClienteService:
         if cliente is None:
             raise ClienteNaoEncontradoError(f"Cliente {id} não encontrado.")
         return cliente
+
+    def listar(self, nome_contem=None):
+        clientes = self._repositorio.listar()
+        if nome_contem:
+            trecho = nome_contem.lower()
+            clientes = [c for c in clientes if trecho in c.nome.lower()]
+        return sorted(clientes, key=lambda c: c.nome.lower())
