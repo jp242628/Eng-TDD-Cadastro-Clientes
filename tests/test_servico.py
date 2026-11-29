@@ -68,3 +68,34 @@ def test_listar_filtra_por_trecho_do_nome(servico):
     servico.cadastrar("João Souza", CPF_C, "joao@exemplo.com")
 
     assert [c.nome for c in servico.listar(nome_contem="SIL")] == ["Maria Silva", "Pedro Silveira"]
+
+
+def test_atualizar_altera_apenas_os_campos_informados(servico):
+    criado = servico.cadastrar("Maria Silva", CPF_A, "maria@exemplo.com", "73999998888")
+
+    atualizado = servico.atualizar(criado.id, email="Nova@Exemplo.com")
+
+    assert atualizado.email == "nova@exemplo.com"
+    assert atualizado.nome == "Maria Silva"
+    assert atualizado.telefone == "73999998888"
+    assert servico.buscar(criado.id) == atualizado
+
+
+def test_atualizar_com_dado_invalido_nao_altera_o_cliente(servico):
+    criado = servico.cadastrar("Maria Silva", CPF_A, "maria@exemplo.com")
+
+    with pytest.raises(ValidacaoError, match="e-mail"):
+        servico.atualizar(criado.id, email="invalido")
+
+    assert servico.buscar(criado.id) == criado
+
+
+def test_atualizar_com_telefone_vazio_remove_o_telefone(servico):
+    criado = servico.cadastrar("Maria Silva", CPF_A, "maria@exemplo.com", "73999998888")
+
+    assert servico.atualizar(criado.id, telefone="").telefone is None
+
+
+def test_atualizar_cliente_inexistente_levanta_erro(servico):
+    with pytest.raises(ClienteNaoEncontradoError):
+        servico.atualizar(42, nome="Fulano de Tal")
