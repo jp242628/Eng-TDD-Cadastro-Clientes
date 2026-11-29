@@ -1,3 +1,4 @@
+from .excecoes import ClienteDuplicadoError
 from .modelos import Cliente
 
 
@@ -7,4 +8,6 @@ class ClienteService:
 
     def cadastrar(self, nome, cpf, email, telefone=None):
         cliente = Cliente(nome=nome, cpf=cpf, email=email, telefone=telefone)
+        if self._repositorio.obter_por_cpf(cliente.cpf) is not None:
+            raise ClienteDuplicadoError(f"Já existe cliente com o CPF {cliente.cpf}.")
         return self._repositorio.adicionar(cliente)
