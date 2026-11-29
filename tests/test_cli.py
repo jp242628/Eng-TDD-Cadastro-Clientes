@@ -29,3 +29,25 @@ def test_adicionar_cadastra_o_cliente_e_mostra_o_resumo(db, capsys):
     assert capsys.readouterr().out.strip() == (
         "Cliente cadastrado: [1] Maria Silva | 529.982.247-25 | maria@exemplo.com | (73) 99999-8888"
     )
+
+
+def test_listar_sem_clientes_avisa_que_nao_ha_resultados(db, capsys):
+    assert executar(db, "listar") == 0
+    assert capsys.readouterr().out.strip() == "Nenhum cliente encontrado."
+
+
+def test_listar_ordena_por_nome_formata_telefone_fixo_e_aceita_filtro(db, capsys):
+    adicionar(db, "Zeca Lima", CPF_B, "zeca@exemplo.com", "7332310000")
+    adicionar(db, "Ana Costa", CPF_A, "ana@exemplo.com")
+    capsys.readouterr()  # descarta a saída dos cadastros
+
+    executar(db, "listar")
+    linhas = capsys.readouterr().out.strip().splitlines()
+
+    assert linhas == [
+        "[2] Ana Costa | 529.982.247-25 | ana@exemplo.com | -",
+        "[1] Zeca Lima | 111.444.777-35 | zeca@exemplo.com | (73) 3231-0000",
+    ]
+
+    executar(db, "listar", "--nome", "zeca")
+    assert capsys.readouterr().out.strip().splitlines() == [linhas[1]]
