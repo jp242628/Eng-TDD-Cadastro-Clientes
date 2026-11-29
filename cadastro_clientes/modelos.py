@@ -39,4 +39,7 @@ class Cliente:
         if not _cpf_valido(cpf):
             raise ValidacaoError("O CPF é inválido.")
         object.__setattr__(self, "cpf", cpf)
-        object.__setattr__(self, "email", self.email.strip().lower())
+        email = self.email.strip().lower()
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+            raise ValidacaoError("O e-mail é inválido.")
+        object.__setattr__(self, "email", email)
