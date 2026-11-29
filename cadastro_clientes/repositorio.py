@@ -49,7 +49,7 @@ class RepositorioSQLite:
         self._conexao.row_factory = sqlite3.Row
         self._conexao.execute(
             "CREATE TABLE IF NOT EXISTS clientes ("
-            "id INTEGER PRIMARY KEY, "
+            "id INTEGER PRIMARY KEY AUTOINCREMENT, "
             "nome TEXT NOT NULL, "
             "cpf TEXT NOT NULL UNIQUE, "
             "email TEXT NOT NULL, "
