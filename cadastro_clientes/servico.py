@@ -10,8 +10,7 @@ class ClienteService:
 
     def cadastrar(self, nome, cpf, email, telefone=None):
         cliente = Cliente(nome=nome, cpf=cpf, email=email, telefone=telefone)
-        if self._repositorio.obter_por_cpf(cliente.cpf) is not None:
-            raise ClienteDuplicadoError(f"Já existe cliente com o CPF {cliente.cpf}.")
+        self._garantir_cpf_livre(cliente.cpf)
         return self._repositorio.adicionar(cliente)
 
     def buscar(self, id):
@@ -31,10 +30,13 @@ class ClienteService:
         atual = self.buscar(id)
         alteracoes = {"nome": nome, "cpf": cpf, "email": email, "telefone": telefone}
         novo = replace(atual, **{campo: valor for campo, valor in alteracoes.items() if valor is not None})
-        existente = self._repositorio.obter_por_cpf(novo.cpf)
-        if existente is not None and existente.id != id:
-            raise ClienteDuplicadoError(f"Já existe cliente com o CPF {novo.cpf}.")
+        self._garantir_cpf_livre(novo.cpf, ignorar_id=id)
         return self._repositorio.atualizar(novo)
 
     def remover(self, id):
         self._repositorio.remover(id)
+
+    def _garantir_cpf_livre(self, cpf, ignorar_id=None):
+        existente = self._repositorio.obter_por_cpf(cpf)
+        if existente is not None and existente.id != ignorar_id:
+            raise ClienteDuplicadoError(f"Já existe cliente com o CPF {cpf}.")
