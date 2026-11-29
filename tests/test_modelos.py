@@ -51,3 +51,12 @@ def test_cpf_valido_e_aceito_com_ou_sem_mascara(cpf):
 def test_cpf_com_todos_os_digitos_iguais_e_rejeitado(cpf):
     with pytest.raises(ValidacaoError, match="CPF"):
         cliente_com(cpf=cpf)
+
+
+@pytest.mark.parametrize(
+    "email",
+    ["", "maria", "maria@", "@exemplo.com", "maria@exemplo", "maria @exemplo.com", "maria@@exemplo.com"],
+)
+def test_email_invalido_e_rejeitado(email):
+    with pytest.raises(ValidacaoError, match="e-mail"):
+        cliente_com(email=email)
