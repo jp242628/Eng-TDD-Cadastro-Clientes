@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cadastro-clientes"
+version = "0.1.0"
+description = "CRUD de cadastro de clientes desenvolvido com TDD (atividade de Engenharia de Software - UESC)"
+readme = "README.md"
+requires-python = ">=3.9"
+
+[tool.setuptools]
+packages = ["cadastro_clientes"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["cadastro_clientes"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
