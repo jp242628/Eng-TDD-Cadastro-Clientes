@@ -34,3 +34,17 @@ def test_obter_devolve_o_cliente_salvo(repo):
 
 def test_obter_inexistente_devolve_none(repo):
     assert repo.obter(999) is None
+
+
+def test_obter_por_cpf_encontra_o_cliente_pelo_cpf_normalizado(repo):
+    salvo = repo.adicionar(novo_cliente())
+
+    assert repo.obter_por_cpf("52998224725") == salvo
+    assert repo.obter_por_cpf("11144477735") is None
+
+
+def test_listar_devolve_os_clientes_em_ordem_de_cadastro(repo):
+    a = repo.adicionar(novo_cliente(CPF_A))
+    b = repo.adicionar(novo_cliente(CPF_B, nome="João Souza"))
+
+    assert repo.listar() == [a, b]
