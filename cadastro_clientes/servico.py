@@ -31,4 +31,7 @@ class ClienteService:
         atual = self.buscar(id)
         alteracoes = {"nome": nome, "cpf": cpf, "email": email, "telefone": telefone}
         novo = replace(atual, **{campo: valor for campo, valor in alteracoes.items() if valor is not None})
+        existente = self._repositorio.obter_por_cpf(novo.cpf)
+        if existente is not None and existente.id != id:
+            raise ClienteDuplicadoError(f"Já existe cliente com o CPF {novo.cpf}.")
         return self._repositorio.atualizar(novo)
