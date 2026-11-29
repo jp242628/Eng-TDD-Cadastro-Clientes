@@ -1,4 +1,4 @@
-from .excecoes import ClienteDuplicadoError
+from .excecoes import ClienteDuplicadoError, ClienteNaoEncontradoError
 from .modelos import Cliente
 
 
@@ -11,3 +11,9 @@ class ClienteService:
         if self._repositorio.obter_por_cpf(cliente.cpf) is not None:
             raise ClienteDuplicadoError(f"Já existe cliente com o CPF {cliente.cpf}.")
         return self._repositorio.adicionar(cliente)
+
+    def buscar(self, id):
+        cliente = self._repositorio.obter(id)
+        if cliente is None:
+            raise ClienteNaoEncontradoError(f"Cliente {id} não encontrado.")
+        return cliente
