@@ -28,3 +28,9 @@ def test_nome_vazio_ou_curto_demais_e_rejeitado(nome):
 
 def test_nome_tem_espacos_das_pontas_removidos():
     assert cliente_com(nome="  Maria Silva  ").nome == "Maria Silva"
+
+
+@pytest.mark.parametrize("cpf", ["", "123", "529.982.247-2", "529.982.247-255"])
+def test_cpf_com_quantidade_de_digitos_invalida_e_rejeitado(cpf):
+    with pytest.raises(ValidacaoError, match="CPF"):
+        cliente_com(cpf=cpf)
