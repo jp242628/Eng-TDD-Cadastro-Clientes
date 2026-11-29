@@ -1,7 +1,7 @@
 from dataclasses import replace
 from typing import Dict
 
-from .excecoes import ClienteDuplicadoError
+from .excecoes import ClienteDuplicadoError, ClienteNaoEncontradoError
 from .modelos import Cliente
 
 
@@ -26,3 +26,17 @@ class RepositorioMemoria:
 
     def listar(self):
         return list(self._clientes.values())
+
+    def atualizar(self, cliente):
+        if cliente.id not in self._clientes:
+            raise ClienteNaoEncontradoError(f"Cliente {cliente.id} não encontrado.")
+        outro = self.obter_por_cpf(cliente.cpf)
+        if outro is not None and outro.id != cliente.id:
+            raise ClienteDuplicadoError(f"Já existe cliente com o CPF {cliente.cpf}.")
+        self._clientes[cliente.id] = cliente
+        return cliente
+
+    def remover(self, id):
+        if id not in self._clientes:
+            raise ClienteNaoEncontradoError(f"Cliente {id} não encontrado.")
+        del self._clientes[id]
