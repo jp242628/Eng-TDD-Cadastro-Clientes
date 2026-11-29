@@ -52,3 +52,19 @@ def test_buscar_devolve_o_cliente_pelo_id(servico):
 def test_buscar_inexistente_levanta_erro(servico):
     with pytest.raises(ClienteNaoEncontradoError):
         servico.buscar(42)
+
+
+def test_listar_ordena_por_nome_sem_diferenciar_maiusculas(servico):
+    servico.cadastrar("zeca Lima", CPF_B, "zeca@exemplo.com")
+    servico.cadastrar("Ana Costa", CPF_A, "ana@exemplo.com")
+    servico.cadastrar("bruno Dias", CPF_C, "bruno@exemplo.com")
+
+    assert [c.nome for c in servico.listar()] == ["Ana Costa", "bruno Dias", "zeca Lima"]
+
+
+def test_listar_filtra_por_trecho_do_nome(servico):
+    servico.cadastrar("Pedro Silveira", CPF_B, "pedro@exemplo.com")
+    servico.cadastrar("Maria Silva", CPF_A, "maria@exemplo.com")
+    servico.cadastrar("João Souza", CPF_C, "joao@exemplo.com")
+
+    assert [c.nome for c in servico.listar(nome_contem="SIL")] == ["Maria Silva", "Pedro Silveira"]
