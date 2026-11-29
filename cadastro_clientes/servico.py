@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from .excecoes import ClienteDuplicadoError, ClienteNaoEncontradoError
 from .modelos import Cliente
 
@@ -24,3 +26,9 @@ class ClienteService:
             trecho = nome_contem.lower()
             clientes = [c for c in clientes if trecho in c.nome.lower()]
         return sorted(clientes, key=lambda c: c.nome.lower())
+
+    def atualizar(self, id, *, nome=None, cpf=None, email=None, telefone=None):
+        atual = self.buscar(id)
+        alteracoes = {"nome": nome, "cpf": cpf, "email": email, "telefone": telefone}
+        novo = replace(atual, **{campo: valor for campo, valor in alteracoes.items() if valor is not None})
+        return self._repositorio.atualizar(novo)
