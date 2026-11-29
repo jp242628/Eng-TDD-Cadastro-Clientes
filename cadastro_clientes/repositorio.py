@@ -1,6 +1,7 @@
 from dataclasses import replace
 from typing import Dict
 
+from .excecoes import ClienteDuplicadoError
 from .modelos import Cliente
 
 
@@ -10,6 +11,8 @@ class RepositorioMemoria:
         self._proximo_id = 1
 
     def adicionar(self, cliente):
+        if self.obter_por_cpf(cliente.cpf) is not None:
+            raise ClienteDuplicadoError(f"Já existe cliente com o CPF {cliente.cpf}.")
         salvo = replace(cliente, id=self._proximo_id)
         self._clientes[salvo.id] = salvo
         self._proximo_id += 1
