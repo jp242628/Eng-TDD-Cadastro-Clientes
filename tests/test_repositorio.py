@@ -98,3 +98,25 @@ def test_remover_apaga_o_cliente(repo):
 def test_remover_cliente_inexistente_levanta_erro(repo):
     with pytest.raises(ClienteNaoEncontradoError):
         repo.remover(999)
+
+
+def test_ids_nao_sao_reaproveitados_apos_remocao(repo):
+    primeiro = repo.adicionar(novo_cliente(CPF_A))
+    repo.remover(primeiro.id)
+
+    segundo = repo.adicionar(novo_cliente(CPF_B, nome="João Souza"))
+
+    assert segundo.id == 2
+
+
+def test_sqlite_persiste_os_dados_em_arquivo(tmp_path):
+    arquivo = str(tmp_path / "clientes.db")
+    primeiro = RepositorioSQLite(arquivo)
+    salvo = primeiro.adicionar(novo_cliente())
+    primeiro.fechar()
+
+    segundo = RepositorioSQLite(arquivo)
+    try:
+        assert segundo.obter(salvo.id) == salvo
+    finally:
+        segundo.fechar()
