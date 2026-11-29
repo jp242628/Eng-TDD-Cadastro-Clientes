@@ -51,3 +51,19 @@ def test_listar_ordena_por_nome_formata_telefone_fixo_e_aceita_filtro(db, capsys
 
     executar(db, "listar", "--nome", "zeca")
     assert capsys.readouterr().out.strip().splitlines() == [linhas[1]]
+
+
+def test_buscar_mostra_o_cliente(db, capsys):
+    adicionar(db, "Maria Silva", CPF_A, "maria@exemplo.com")
+    capsys.readouterr()
+
+    assert executar(db, "buscar", "1") == 0
+    assert capsys.readouterr().out.strip() == "[1] Maria Silva | 529.982.247-25 | maria@exemplo.com | -"
+
+
+def test_buscar_inexistente_mostra_erro_e_devolve_codigo_1(db, capsys):
+    assert executar(db, "buscar", "99") == 1
+
+    saida = capsys.readouterr()
+    assert saida.out == ""
+    assert saida.err.strip() == "Erro: Cliente 99 não encontrado."
