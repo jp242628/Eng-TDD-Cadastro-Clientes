@@ -17,3 +17,9 @@ class RepositorioMemoria:
 
     def obter(self, id):
         return self._clientes.get(id)
+
+    def obter_por_cpf(self, cpf):
+        return next((c for c in self._clientes.values() if c.cpf == cpf), None)
+
+    def listar(self):
+        return list(self._clientes.values())
