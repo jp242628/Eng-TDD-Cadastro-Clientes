@@ -1,5 +1,7 @@
 import argparse
+import sys
 
+from .excecoes import ClienteDuplicadoError, ClienteNaoEncontradoError, ValidacaoError
 from .repositorio import RepositorioSQLite
 from .servico import ClienteService
 
@@ -32,6 +34,11 @@ def _listar(servico, args):
     return 0
 
 
+def _buscar(servico, args):
+    print(formatar_cliente(servico.buscar(args.id)))
+    return 0
+
+
 def construir_parser():
     parser = argparse.ArgumentParser(prog="clientes", description="Cadastro de clientes (CRUD).")
     parser.add_argument("--db", default="clientes.db", help="caminho do banco SQLite (padrão: clientes.db)")
@@ -47,6 +54,10 @@ def construir_parser():
     listar = comandos.add_parser("listar", help="lista os clientes (ordenados por nome)")
     listar.add_argument("--nome", help="mostra só clientes cujo nome contém este trecho")
     listar.set_defaults(executar=_listar)
+
+    buscar = comandos.add_parser("buscar", help="mostra um cliente pelo id")
+    buscar.add_argument("id", type=int)
+    buscar.set_defaults(executar=_buscar)
     return parser
 
 
@@ -55,5 +66,8 @@ def main(argv=None):
     repositorio = RepositorioSQLite(args.db)
     try:
         return args.executar(ClienteService(repositorio), args)
+    except (ValidacaoError, ClienteDuplicadoError, ClienteNaoEncontradoError) as erro:
+        print(f"Erro: {erro}", file=sys.stderr)
+        return 1
     finally:
         repositorio.fechar()
